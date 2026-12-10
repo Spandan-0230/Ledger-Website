@@ -17,8 +17,11 @@ interface DashboardContextType {
   deleteExpense: (id: string) => void;
   isDemoMode: boolean;
   demoTimeLeft: number | null;
+  hasLocalSession: boolean;
   startDemo: () => void;
-  exitDemo: () => void;
+  exitDemo: (redirect?: boolean) => void;
+  activateSession: () => void;
+  clearAllData: () => void;
 }
 
 const DashboardContext = createContext<DashboardContextType | undefined>(undefined);
@@ -36,6 +39,41 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
 
   const [isDemoMode, setIsDemoMode] = useState(() => localStorage.getItem('isDemoMode') === 'true');
   const [demoTimeLeft, setDemoTimeLeft] = useState<number | null>(null);
+  const [hasLocalSession, setHasLocalSession] = useState<boolean>(() => {
+    if (localStorage.getItem('ledger_active') === 'true' || localStorage.getItem('isDemoMode') === 'true') {
+      return true;
+    }
+    const keys = ['categories', 'items', 'sales', 'expenses'];
+    return keys.some((k) => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(k) || '[]');
+        return Array.isArray(parsed) && parsed.length > 0;
+      } catch {
+        return false;
+      }
+    });
+  });
+
+  const activateSession = () => {
+    localStorage.setItem('ledger_active', 'true');
+    setHasLocalSession(true);
+  };
+
+  const clearAllData = () => {
+    const keysToRemove = [
+      'categories', 'items', 'sales', 'expenses',
+      'demo_categories', 'demo_items', 'demo_sales', 'demo_expenses',
+      'isDemoMode', 'demoStartTime', 'demoLockoutUntil', 'ledger_active'
+    ];
+    keysToRemove.forEach((k) => localStorage.removeItem(k));
+    setCategories(defaultCategories);
+    setItems(defaultItems);
+    setSales(defaultSales);
+    setExpenses(defaultExpenses);
+    setIsDemoMode(false);
+    setDemoTimeLeft(null);
+    setHasLocalSession(false);
+  };
 
   const [categories, setCategories] = useState<Category[]>(() => {
     const isDemo = localStorage.getItem('isDemoMode') === 'true';
@@ -232,7 +270,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       categories, addCategory, deleteCategory, 
       items, addItem, deleteItem, 
       sales, recordSale, deleteSale,
-      isDemoMode, demoTimeLeft, startDemo, exitDemo 
+      isDemoMode, demoTimeLeft, hasLocalSession, startDemo, exitDemo, activateSession, clearAllData
     }}>
       {children}
     </DashboardContext.Provider>
