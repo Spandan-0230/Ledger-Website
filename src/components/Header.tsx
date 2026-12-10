@@ -1,9 +1,18 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
+import { useNavigate } from 'react-router-dom';
+import { useDashboard } from '../context/DashboardContext';
 
 export function Header() {
   const [activeSection, setActiveSection] = useState('dashboard');
+  const navigate = useNavigate();
+  const { exitDemo } = useDashboard();
+
+  const handleStartTracking = () => {
+    exitDemo();
+    navigate('/dashboard');
+  };
 
   useEffect(() => {
     const sections = ['dashboard', 'transactions', 'budgets', 'reports'];
@@ -82,8 +91,12 @@ export function Header() {
           })}
         </nav>
         <div className="flex gap-md">
-          <a className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors duration-200 px-md py-sm rounded border border-custom-divider" href="/login">Log in</a>
-          <a className="font-body-md text-body-md bg-white text-black px-md py-sm rounded hover:bg-opacity-90 transition-colors duration-200 font-bold" href="/login">Get Started</a>
+          <button
+            onClick={handleStartTracking}
+            className="font-body-md text-body-md bg-white text-black px-md py-sm rounded hover:bg-opacity-90 transition-colors duration-200 font-bold cursor-pointer"
+          >
+            Get Started
+          </button>
         </div>
       </div>
     </motion.header>
