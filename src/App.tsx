@@ -1,6 +1,5 @@
-import { HashRouter as Router, Routes, Route } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Landing } from './pages/Landing';
-import { Login } from './pages/Login';
 import { Dashboard } from './pages/Dashboard';
 import { DashboardProvider } from './context/DashboardContext';
 import { AnimatePresence } from 'motion/react';
@@ -13,7 +12,7 @@ export default function App() {
         <AnimatePresence mode="wait">
           <Routes>
             <Route path="/" element={<Landing />} />
-            <Route path="/login" element={<Login />} />
+            <Route path="/login" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<Dashboard />} />
           </Routes>
         </AnimatePresence>
