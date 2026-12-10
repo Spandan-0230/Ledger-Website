@@ -5,7 +5,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: '/Ledger-Website/',
+    base: process.env.VERCEL ? '/' : '/Ledger-Website/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
