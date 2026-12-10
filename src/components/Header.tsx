@@ -7,10 +7,11 @@ import { useDashboard } from '../context/DashboardContext';
 export function Header() {
   const [activeSection, setActiveSection] = useState('dashboard');
   const navigate = useNavigate();
-  const { exitDemo } = useDashboard();
+  const { exitDemo, activateSession } = useDashboard();
 
   const handleStartTracking = () => {
     exitDemo();
+    activateSession();
     navigate('/dashboard');
   };
 
