@@ -3,11 +3,12 @@ import { useDashboard } from '../context/DashboardContext';
 import { useNavigate } from 'react-router-dom';
 
 export function Hero() {
-  const { startDemo, exitDemo } = useDashboard();
+  const { startDemo, exitDemo, activateSession } = useDashboard();
   const navigate = useNavigate();
 
   const handleStartTracking = () => {
     exitDemo();
+    activateSession();
     navigate('/dashboard');
   };
 
