@@ -4,11 +4,11 @@ import { useNavigate } from 'react-router-dom';
 import { useDashboard } from '../context/DashboardContext';
 import { TiltCard } from '../components/TiltCard';
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Plus, Trash2, Package, Layers, IndianRupee, Activity, Download, AlertTriangle, RefreshCw, ChevronDown, Clock, LogOut, Calendar, X, Check, FileSpreadsheet, CheckCircle2, CreditCard } from 'lucide-react';
+import { Plus, Trash2, Package, Layers, IndianRupee, Activity, Download, AlertTriangle, RefreshCw, ChevronDown, Clock, LogOut, Calendar, X, Check, FileSpreadsheet, CheckCircle2, CreditCard, Settings, Database } from 'lucide-react';
 
 export function Dashboard() {
   const navigate = useNavigate();
-  const { items, categories, addCategory, deleteCategory, addItem, deleteItem, sales, recordSale, deleteSale, isDemoMode, demoTimeLeft, exitDemo, expenses, addExpense, deleteExpense } = useDashboard();
+  const { items, categories, addCategory, deleteCategory, addItem, deleteItem, sales, recordSale, deleteSale, isDemoMode, demoTimeLeft, exitDemo, expenses, addExpense, deleteExpense, clearAllData } = useDashboard();
   const [activeTab, setActiveTab] = useState<'overview' | 'inventory' | 'categories' | 'sales' | 'expenses'>('overview');
 
   // Scroll animations
@@ -118,6 +118,8 @@ export function Dashboard() {
 
   // Export Timeframe States
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
   const [selectedReportTimeframe, setSelectedReportTimeframe] = useState<'weekly' | 'monthly' | 'annually' | 'all' | 'custom'>('monthly');
   const [exportStartDate, setExportStartDate] = useState('');
   const [exportEndDate, setExportEndDate] = useState('');
@@ -673,13 +675,20 @@ export function Dashboard() {
           </nav>
         </div>
         
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4">
           <button 
             onClick={() => setIsExportModalOpen(true)} 
             className="flex items-center gap-2 text-xs font-medium text-white/70 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] px-4 py-1.5 rounded-full transition-all"
           >
             <Download className="w-3.5 h-3.5" />
             Export CSV
+          </button>
+          <button
+            onClick={() => { setConfirmClear(false); setIsSettingsOpen(true); }}
+            className="flex items-center gap-2 text-xs font-medium text-white/70 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] px-4 py-1.5 rounded-full transition-all cursor-pointer"
+          >
+            <Settings className="w-3.5 h-3.5" />
+            Settings
           </button>
           <div className="text-right hidden md:block border-l border-custom-divider pl-4">
             <div className="text-[10px] font-mono-data text-secondary uppercase tracking-widest flex items-center gap-1"><RefreshCw className="w-3 h-3 animate-spin-slow" /> System Status</div>
@@ -706,7 +715,7 @@ export function Dashboard() {
                 <TiltCard className="bg-[#101112] border border-white/[0.03] rounded-lg p-5 flex items-center justify-between">
                   <div>
                     <div className="text-[10px] font-mono-data text-custom-text-muted uppercase tracking-[0.2em] mb-1">Total Spending (This Month)</div>
-                    <div className="text-xl font-mono-data text-on-surface">₹{spendingThisMonth.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+                    <div className="text-xl font-mono-data text-on-surface">â‚¹{spendingThisMonth.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
                   </div>
                   <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
                     <IndianRupee className="w-4 h-4 text-primary" />
@@ -737,7 +746,7 @@ export function Dashboard() {
                 <TiltCard layout onClick={() => setSelectedKpi('value')} className={`bg-[#0a0a0b] border rounded-xl p-6 relative overflow-hidden group transition-colors shadow-lg cursor-pointer ${selectedKpi === 'value' ? 'border-primary ring-1 ring-primary/50' : 'border-white/[0.05] hover:border-white/[0.1]'}`}>
                   <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform"><IndianRupee className="w-16 h-16"/></div>
                   <div className="text-[10px] font-mono-data text-custom-text-muted uppercase tracking-[0.2em] mb-2">Total Value</div>
-                  <div className="text-3xl font-mono-data text-on-surface">₹{totalValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+                  <div className="text-3xl font-mono-data text-on-surface">â‚¹{totalValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
                 </TiltCard>
                 <TiltCard layout onClick={() => setSelectedKpi('units')} className={`bg-[#0a0a0b] border rounded-xl p-6 relative overflow-hidden group transition-colors shadow-lg cursor-pointer ${selectedKpi === 'units' ? 'border-primary ring-1 ring-primary/50' : 'border-white/[0.05] hover:border-white/[0.1]'}`}>
                   <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform"><Package className="w-16 h-16"/></div>
@@ -798,14 +807,14 @@ export function Dashboard() {
                             fontSize={10} 
                             tickLine={false} 
                             axisLine={false} 
-                            tickFormatter={(value) => selectedKpi === 'value' ? `₹${(value/1000).toFixed(1)}k` : value} 
+                            tickFormatter={(value) => selectedKpi === 'value' ? `â‚¹${(value/1000).toFixed(1)}k` : value} 
                           />
                           <Tooltip 
                             contentStyle={{ backgroundColor: '#101112', borderColor: '#232426', borderRadius: '8px' }}
                             itemStyle={{ color: '#e5e2e3', fontFamily: 'Inter', fontSize: '12px' }}
                             labelStyle={{ color: '#9A9DA3', fontFamily: 'Inter', fontSize: '10px', textTransform: 'uppercase' }}
                             formatter={(value: number) => [
-                              selectedKpi === 'value' ? `₹${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : value.toLocaleString(),
+                              selectedKpi === 'value' ? `â‚¹${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : value.toLocaleString(),
                               selectedKpi === 'value' ? 'Value' : 'Count'
                             ]}
                           />
@@ -820,14 +829,14 @@ export function Dashboard() {
                             fontSize={10} 
                             tickLine={false} 
                             axisLine={false} 
-                            tickFormatter={(value) => selectedKpi === 'value' ? `₹${(value/1000).toFixed(1)}k` : value} 
+                            tickFormatter={(value) => selectedKpi === 'value' ? `â‚¹${(value/1000).toFixed(1)}k` : value} 
                           />
                           <Tooltip 
                             contentStyle={{ backgroundColor: '#101112', borderColor: '#232426', borderRadius: '8px', cursor: 'pointer' }}
                             itemStyle={{ color: '#e5e2e3', fontFamily: 'Inter', fontSize: '12px' }}
                             labelStyle={{ color: '#9A9DA3', fontFamily: 'Inter', fontSize: '10px', textTransform: 'uppercase' }}
                             formatter={(value: number) => [
-                              selectedKpi === 'value' ? `₹${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : value.toLocaleString(),
+                              selectedKpi === 'value' ? `â‚¹${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : value.toLocaleString(),
                               selectedKpi === 'value' ? 'Value' : 'Count'
                             ]}
                             cursor={{ fill: '#ffffff0a' }}
@@ -879,7 +888,7 @@ export function Dashboard() {
                               contentStyle={{ backgroundColor: '#101112', borderColor: '#232426', borderRadius: '8px' }}
                               itemStyle={{ color: '#e5e2e3', fontFamily: 'Inter', fontSize: '12px' }}
                               formatter={(value: number, name: string) => [
-                                selectedKpi === 'value' ? `₹${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : value.toLocaleString(),
+                                selectedKpi === 'value' ? `â‚¹${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : value.toLocaleString(),
                                 name
                               ]}
                             />
@@ -930,7 +939,7 @@ export function Dashboard() {
                 <div className="flex justify-between items-center mb-4">
                   <span className="text-[10px] font-mono-data text-custom-text-muted uppercase tracking-[0.2em]">Register New Asset</span>
                   <div className="flex items-center gap-2 text-[10px] font-mono-data text-secondary">
-                    <IndianRupee className="w-3 h-3" /> BASE CURRENCY: INR (₹)
+                    <IndianRupee className="w-3 h-3" /> BASE CURRENCY: INR (â‚¹)
                   </div>
                 </div>
                 <form onSubmit={handleAddItem} className="grid grid-cols-1 md:grid-cols-8 gap-4 items-end">
@@ -1004,10 +1013,10 @@ export function Dashboard() {
                         <th className="p-4 text-[10px] font-mono-data text-custom-text-muted uppercase tracking-wider">ID Hash</th>
                         <th className="p-4 text-[10px] font-mono-data text-custom-text-muted uppercase tracking-wider">Asset Name</th>
                         <th className="p-4 text-[10px] font-mono-data text-custom-text-muted uppercase tracking-wider">Category</th>
-                        <th className="p-4 text-[10px] font-mono-data text-custom-text-muted uppercase tracking-wider cursor-pointer hover:text-white" onClick={() => { setSortField('dateProduced'); setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc'); }}>Date Prod. {sortField === 'dateProduced' && (sortOrder === 'asc' ? '↑' : '↓')}</th>
-                        <th className="p-4 text-[10px] font-mono-data text-custom-text-muted uppercase tracking-wider cursor-pointer hover:text-white" onClick={() => { setSortField('expiryDate'); setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc'); }}>Expiry {sortField === 'expiryDate' && (sortOrder === 'asc' ? '↑' : '↓')}</th>
-                        <th className="p-4 text-[10px] font-mono-data text-custom-text-muted uppercase tracking-wider text-right cursor-pointer hover:text-white" onClick={() => { setSortField('price'); setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc'); }}>Price (₹) {sortField === 'price' && (sortOrder === 'asc' ? '↑' : '↓')}</th>
-                        <th className="p-4 text-[10px] font-mono-data text-custom-text-muted uppercase tracking-wider text-right cursor-pointer hover:text-white" onClick={() => { setSortField('stock'); setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc'); }}>Stock Vol. {sortField === 'stock' && (sortOrder === 'asc' ? '↑' : '↓')}</th>
+                        <th className="p-4 text-[10px] font-mono-data text-custom-text-muted uppercase tracking-wider cursor-pointer hover:text-white" onClick={() => { setSortField('dateProduced'); setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc'); }}>Date Prod. {sortField === 'dateProduced' && (sortOrder === 'asc' ? 'â†‘' : 'â†“')}</th>
+                        <th className="p-4 text-[10px] font-mono-data text-custom-text-muted uppercase tracking-wider cursor-pointer hover:text-white" onClick={() => { setSortField('expiryDate'); setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc'); }}>Expiry {sortField === 'expiryDate' && (sortOrder === 'asc' ? 'â†‘' : 'â†“')}</th>
+                        <th className="p-4 text-[10px] font-mono-data text-custom-text-muted uppercase tracking-wider text-right cursor-pointer hover:text-white" onClick={() => { setSortField('price'); setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc'); }}>Price (â‚¹) {sortField === 'price' && (sortOrder === 'asc' ? 'â†‘' : 'â†“')}</th>
+                        <th className="p-4 text-[10px] font-mono-data text-custom-text-muted uppercase tracking-wider text-right cursor-pointer hover:text-white" onClick={() => { setSortField('stock'); setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc'); }}>Stock Vol. {sortField === 'stock' && (sortOrder === 'asc' ? 'â†‘' : 'â†“')}</th>
                         <th className="p-4 text-[10px] font-mono-data text-custom-text-muted uppercase tracking-wider text-right">Action</th>
                       </tr>
                     </thead>
@@ -1045,7 +1054,7 @@ export function Dashboard() {
                                   {item.expiryDate}
                                 </span>
                               </td>
-                              <td className="p-4 font-mono-data text-xs text-white text-right">₹{item.price.toFixed(2)}</td>
+                              <td className="p-4 font-mono-data text-xs text-white text-right">â‚¹{item.price.toFixed(2)}</td>
                               <td className="p-4 font-mono-data text-xs text-right">
                                 <span className={item.stock < 500 ? 'text-[#ffb4ab] font-bold' : 'text-secondary'}>
                                   {item.stock.toLocaleString()}
@@ -1177,24 +1186,24 @@ export function Dashboard() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <TiltCard className="bg-[#101112] border border-white/[0.03] rounded-xl p-6 flex flex-col justify-between group shadow-lg">
                   <div className="text-[10px] font-mono-data text-custom-text-muted uppercase tracking-[0.2em] mb-2">Total Revenue</div>
-                  <div className="text-3xl font-mono-data text-on-surface">₹{salesStats.revenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+                  <div className="text-3xl font-mono-data text-on-surface">â‚¹{salesStats.revenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
                 </TiltCard>
                 <TiltCard className="bg-[#101112] border border-white/[0.03] rounded-xl p-6 flex flex-col justify-between group shadow-lg">
                   <div className="text-[10px] font-mono-data text-custom-text-muted uppercase tracking-[0.2em] mb-2">Total Profit</div>
                   <div className={`text-3xl font-mono-data ${salesStats.profit >= 0 ? 'text-[#E5FD17]' : 'text-[#ffb4ab]'}`}>
-                    {salesStats.profit >= 0 ? '+' : '-'}₹{Math.abs(salesStats.profit).toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                    {salesStats.profit >= 0 ? '+' : '-'}â‚¹{Math.abs(salesStats.profit).toLocaleString(undefined, { maximumFractionDigits: 0 })}
                   </div>
                 </TiltCard>
                 <TiltCard className="bg-[#101112] border border-[#ffb4ab]/20 rounded-xl p-6 flex flex-col justify-between group shadow-lg">
                   <div className="text-[10px] font-mono-data text-[#ffb4ab]/70 uppercase tracking-[0.2em] mb-2">Expired Goods Loss</div>
                   <div className="text-3xl font-mono-data text-[#ffb4ab]">
-                    ₹{expiredLoss.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                    â‚¹{expiredLoss.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                   </div>
                 </TiltCard>
                 <TiltCard className="bg-[#101112] border border-[#ffb4ab]/20 rounded-xl p-6 flex flex-col justify-between group shadow-lg">
                   <div className="text-[10px] font-mono-data text-[#ffb4ab]/70 uppercase tracking-[0.2em] mb-2">Total Loss (Sales + Expired)</div>
                   <div className="text-3xl font-mono-data text-[#ffb4ab]">
-                    ₹{totalLoss.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                    â‚¹{totalLoss.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                   </div>
                 </TiltCard>
               </div>
@@ -1227,12 +1236,12 @@ export function Dashboard() {
                         <BarChart data={salesData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
                           <CartesianGrid strokeDasharray="3 3" stroke="#232426" vertical={false} />
                           <XAxis dataKey="name" stroke="#8f8fa1" fontSize={10} tickLine={false} axisLine={false} />
-                          <YAxis stroke="#8f8fa1" fontSize={10} tickLine={false} axisLine={false} tickFormatter={v => `₹${v/1000}k`} />
+                          <YAxis stroke="#8f8fa1" fontSize={10} tickLine={false} axisLine={false} tickFormatter={v => `â‚¹${v/1000}k`} />
                           <Tooltip 
                             contentStyle={{ backgroundColor: '#101112', borderColor: '#232426', borderRadius: '8px' }}
                             itemStyle={{ fontFamily: 'Inter', fontSize: '12px' }}
                             labelStyle={{ color: '#9A9DA3', fontFamily: 'Inter', fontSize: '10px' }}
-                            formatter={(value: number) => [`₹${value.toLocaleString()}`, '']}
+                            formatter={(value: number) => [`â‚¹${value.toLocaleString()}`, '']}
                           />
                           <Bar dataKey="profit" fill="#E5FD17" radius={[2, 2, 0, 0]} stackId="a" />
                           <Bar dataKey="loss" fill="#ffb4ab" radius={[2, 2, 0, 0]} stackId="a" />
@@ -1241,12 +1250,12 @@ export function Dashboard() {
                         <LineChart data={salesData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
                           <CartesianGrid strokeDasharray="3 3" stroke="#232426" vertical={false} />
                           <XAxis dataKey="name" stroke="#8f8fa1" fontSize={10} tickLine={false} axisLine={false} />
-                          <YAxis stroke="#8f8fa1" fontSize={10} tickLine={false} axisLine={false} tickFormatter={v => `₹${v/1000}k`} />
+                          <YAxis stroke="#8f8fa1" fontSize={10} tickLine={false} axisLine={false} tickFormatter={v => `â‚¹${v/1000}k`} />
                           <Tooltip 
                             contentStyle={{ backgroundColor: '#101112', borderColor: '#232426', borderRadius: '8px' }}
                             itemStyle={{ fontFamily: 'Inter', fontSize: '12px' }}
                             labelStyle={{ color: '#9A9DA3', fontFamily: 'Inter', fontSize: '10px' }}
-                            formatter={(value: number) => [`₹${value.toLocaleString()}`, '']}
+                            formatter={(value: number) => [`â‚¹${value.toLocaleString()}`, '']}
                           />
                           <Line type="monotone" dataKey="profit" stroke="#E5FD17" strokeWidth={2} dot={{ fill: '#E5FD17', strokeWidth: 0, r: 4 }} activeDot={{ r: 6, strokeWidth: 0 }} />
                           <Line type="monotone" dataKey="loss" stroke="#ffb4ab" strokeWidth={2} dot={{ fill: '#ffb4ab', strokeWidth: 0, r: 4 }} activeDot={{ r: 6, strokeWidth: 0 }} />
@@ -1346,9 +1355,9 @@ export function Dashboard() {
                               <td className="p-4 text-xs text-custom-text-muted font-mono-data">{new Date(sale.date).toLocaleString()}</td>
                               <td className="p-4 text-sm text-on-surface">{itemName}</td>
                               <td className="p-4 text-sm text-on-surface font-mono-data text-right">{sale.quantity}</td>
-                              <td className="p-4 text-sm text-on-surface font-mono-data text-right">₹{sale.sellPrice.toLocaleString()}</td>
+                              <td className="p-4 text-sm text-on-surface font-mono-data text-right">â‚¹{sale.sellPrice.toLocaleString()}</td>
                               <td className={`p-4 text-sm font-mono-data text-right ${profit >= 0 ? 'text-[#E5FD17]' : 'text-[#ffb4ab]'}`}>
-                                {profit >= 0 ? '+' : '-'}₹{Math.abs(profit).toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                                {profit >= 0 ? '+' : '-'}â‚¹{Math.abs(profit).toLocaleString(undefined, { maximumFractionDigits: 0 })}
                               </td>
                               <td className="p-4 text-right">
                                 <button onClick={() => deleteSale(sale.id)} className="text-custom-text-muted hover:text-[#ffb4ab] opacity-0 group-hover:opacity-100 transition-all hover:scale-110 active:scale-95 inline-flex p-1">
@@ -1388,7 +1397,7 @@ export function Dashboard() {
                       <input required value={newExpenseDesc} onChange={e => setNewExpenseDesc(e.target.value)} type="text" className="w-full bg-[#101112] border border-white/[0.1] rounded py-2.5 px-3 text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all shadow-inner" placeholder="e.g. Uber to warehouse" />
                     </div>
                     <div className="group">
-                      <label className="text-[10px] font-mono-data text-custom-text-muted uppercase block mb-1 group-focus-within:text-primary transition-colors">Amount (₹)</label>
+                      <label className="text-[10px] font-mono-data text-custom-text-muted uppercase block mb-1 group-focus-within:text-primary transition-colors">Amount (â‚¹)</label>
                       <input required value={newExpenseAmount} onChange={e => setNewExpenseAmount(e.target.value)} type="number" step="0.01" min="0" className="w-full bg-[#101112] border border-white/[0.1] rounded py-2.5 px-3 text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all shadow-inner" placeholder="0.00" />
                     </div>
                     <button type="submit" className="w-full flex items-center justify-center gap-2 bg-primary text-black font-bold text-xs uppercase tracking-wider py-3 rounded-lg hover:bg-primary/90 active:scale-[0.98] transition-all">
@@ -1421,7 +1430,7 @@ export function Dashboard() {
                         <Tooltip
                           contentStyle={{ backgroundColor: '#101112', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px' }}
                           itemStyle={{ color: '#fff', fontSize: '12px' }}
-                          formatter={(value) => [`₹${Number(value).toFixed(2)}`, 'Amount']}
+                          formatter={(value) => [`â‚¹${Number(value).toFixed(2)}`, 'Amount']}
                         />
                       </PieChart>
                     </ResponsiveContainer>
@@ -1446,7 +1455,7 @@ export function Dashboard() {
                         <th className="p-4 font-medium">Date</th>
                         <th className="p-4 font-medium">Description</th>
                         <th className="p-4 font-medium">Category</th>
-                        <th className="p-4 font-medium text-right">Amount (₹)</th>
+                        <th className="p-4 font-medium text-right">Amount (â‚¹)</th>
                         <th className="p-4 font-medium text-center">Action</th>
                       </tr>
                     </thead>
@@ -1687,6 +1696,120 @@ export function Dashboard() {
                   <Download className="w-4 h-4" />
                   Generate & Download Report
                 </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Settings Modal */}
+      <AnimatePresence>
+        {isSettingsOpen && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsSettingsOpen(false)}
+              className="fixed inset-0 bg-black/85 backdrop-blur-md"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="relative w-full max-w-lg bg-[#0e0f12] border border-white/[0.12] rounded-2xl p-6 sm:p-8 shadow-[0_32px_96px_-16px_rgba(0,0,0,0.9)] z-10 my-auto"
+            >
+              <div className="flex items-center justify-between pb-5 border-b border-white/[0.08] mb-6">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary shrink-0 shadow-inner">
+                    <Settings className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-white tracking-tight">Settings</h3>
+                    <p className="text-xs text-custom-text-muted mt-0.5">Local database &amp; workspace preferences</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setIsSettingsOpen(false)}
+                  className="text-custom-text-muted hover:text-white p-2 rounded-lg hover:bg-white/[0.06] transition-colors shrink-0"
+                  aria-label="Close settings"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="space-y-5">
+                {/* Local Database Summary */}
+                <div className="bg-[#141518] border border-white/[0.08] rounded-xl p-4">
+                  <div className="flex items-center gap-2 text-xs font-mono-data uppercase tracking-wider text-secondary mb-3">
+                    <Database className="w-3.5 h-3.5" /> Local System Storage (Active)
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 text-xs font-mono-data text-custom-text-muted">
+                    <div className="bg-[#0a0a0b] border border-white/[0.05] rounded-lg p-3 flex justify-between">
+                      <span>Categories</span>
+                      <span className="text-white font-bold">{categories.length}</span>
+                    </div>
+                    <div className="bg-[#0a0a0b] border border-white/[0.05] rounded-lg p-3 flex justify-between">
+                      <span>Inventory Items</span>
+                      <span className="text-white font-bold">{items.length}</span>
+                    </div>
+                    <div className="bg-[#0a0a0b] border border-white/[0.05] rounded-lg p-3 flex justify-between">
+                      <span>Sales Logs</span>
+                      <span className="text-white font-bold">{sales.length}</span>
+                    </div>
+                    <div className="bg-[#0a0a0b] border border-white/[0.05] rounded-lg p-3 flex justify-between">
+                      <span>Expenses</span>
+                      <span className="text-white font-bold">{expenses.length}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Clear Data Danger Zone */}
+                <div className="bg-[#ffb4ab]/[0.04] border border-[#ffb4ab]/20 rounded-xl p-4">
+                  <div className="flex items-start gap-3 mb-3">
+                    <AlertTriangle className="w-4 h-4 text-[#ffb4ab] shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="text-sm font-semibold text-white">Clear Local Data</h4>
+                      <p className="text-xs text-custom-text-muted mt-1">
+                        Permanently removes all categories, inventory items, sales, and expenses stored locally in this browser and returns you to the welcome screen.
+                      </p>
+                    </div>
+                  </div>
+
+                  {!confirmClear ? (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClear(true)}
+                      className="w-full flex items-center justify-center gap-2 bg-[#ffb4ab]/15 hover:bg-[#ffb4ab]/25 text-[#ffb4ab] border border-[#ffb4ab]/30 font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl transition-all cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      Clear Data
+                    </button>
+                  ) : (
+                    <div className="flex gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmClear(false)}
+                        className="flex-1 px-4 py-2.5 rounded-xl text-xs font-semibold text-custom-text-muted hover:text-white bg-white/[0.05] hover:bg-white/[0.08] transition-colors uppercase tracking-wider cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          clearAllData();
+                          setIsSettingsOpen(false);
+                          navigate('/');
+                        }}
+                        className="flex-1 flex items-center justify-center gap-2 bg-[#ffb4ab] text-black font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl hover:opacity-90 transition-all cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        Confirm Clear Data
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </motion.div>
           </div>
